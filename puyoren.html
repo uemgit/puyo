@@ -597,6 +597,7 @@
         const ROWS = 13; 
         const SAVE_STORAGE_KEY = 'PUYO_CHAIN_PRACTICE_RESUME_DATA';
         const START_SETTINGS_STORAGE_KEY = 'PUYO_CHAIN_PRACTICE_START_SETTINGS';
+        const INITIAL_TSUMO_DELAY_MS = 1000;
         const LOCK_DELAY_MS = 530;
         const SCORE_RESET_HOLD_MS = 5000;
         const DROP_STEP_DURATION_MS = 16;
@@ -685,6 +686,7 @@
 
         let activeColorPalette = [], board = [], puyoQueue = [], activePiece = null, historyStack = [];
         let tsumoSeed = null, tsumoIndex = 0, tsumoHands = [];
+        let initialSpawnPending = false;
         let maxChainCount = 0, currentAllClearCount = 0, maxAllClearCount = 0, stepCount = 0, currentScore = 0, maxScore = 0;
         let currentColorCount = 4, isAnimating = false, isDropping = false, isGameOver = false, nextPuyoId = 1, unconnectedIds = new Set();
         
@@ -795,7 +797,7 @@
 
         function saveResumeData() {
             try {
-                const data = { board, puyoQueue, activeColorPalette, currentColorCount, tsumoSeed, tsumoIndex, currentScore, maxScore, stepCount, maxAllClearCount, currentAllClearCount, maxChainCount, nextPuyoId, isGameOver, activePiece: activePiece ? { ...activePiece } : null, gravityLevel, gravityEnabled, gravityInterval };
+                const data = { board, puyoQueue, activeColorPalette, currentColorCount, tsumoSeed, tsumoIndex, currentScore, maxScore, stepCount, maxAllClearCount, currentAllClearCount, maxChainCount, nextPuyoId, isGameOver, initialSpawnPending, activePiece: activePiece ? { ...activePiece } : null, gravityLevel, gravityEnabled, gravityInterval };
                 localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(data));
             } catch (e) {}
         }
@@ -827,10 +829,15 @@
                 }
                 gravityEnabled = gravityLevel > 0;
                 gravityInterval = gravityEnabled ? GRAVITY_INTERVALS[gravityLevel] : 1500;
+                initialSpawnPending = !isGameOver && !activePiece && gravityEnabled && data.initialSpawnPending === true;
                 historyStack = []; unconnectedIds.clear(); isAnimating = false; isDropping = false; initGrid(); document.getElementById('puyoLayer').innerHTML = ''; clearPuyoBurstEffects(); updateStatsUI(); updateUndoBtn();
                 updatePupilDirections();
                 if (activePiece) updateLandingState();
-                if (isGameOver) { document.getElementById('gameOverMask').classList.remove('hidden'); } else { document.getElementById('gameOverMask').classList.add('hidden'); if (!activePiece) spawnPiece(); }
+                if (isGameOver) { document.getElementById('gameOverMask').classList.remove('hidden'); } else {
+                    document.getElementById('gameOverMask').classList.add('hidden');
+                    if (initialSpawnPending) scheduleInitialSpawn(gameSessionId);
+                    else if (!activePiece) spawnPiece();
+                }
                 render(); return true;
             } catch (e) { return false; }
         }
@@ -1165,9 +1172,29 @@
             clearQueueAdvanceAnimation();
             initBoard(); document.getElementById('puyoLayer').innerHTML = ''; clearPuyoBurstEffects();
             puyoQueue = []; historyStack = []; unconnectedIds.clear(); isGameOver = false; isAnimating = false; isDropping = false; lastRotateFailedState = null;
+            activePiece = null;
             initializePuyoTsumo(Math.floor(Math.random() * 65536));
             currentAllClearCount = 0; stepCount = 0; currentScore = 0;
-            updateStatsUI(); document.getElementById('gameOverMask').classList.add('hidden'); updateUndoBtn(); refillQueue(); spawnPiece(); render();
+            updateStatsUI(); document.getElementById('gameOverMask').classList.add('hidden'); updateUndoBtn(); refillQueue();
+            if (gravityEnabled) {
+                initialSpawnPending = true;
+                render();
+                scheduleInitialSpawn(gameSessionId);
+                saveResumeData();
+            } else {
+                initialSpawnPending = false;
+                spawnPiece();
+                render();
+            }
+        }
+
+        function scheduleInitialSpawn(sessionId) {
+            sleep(INITIAL_TSUMO_DELAY_MS).then(() => {
+                if (sessionId !== gameSessionId || !initialSpawnPending || isPaused || isGameOver) return;
+                initialSpawnPending = false;
+                spawnPiece();
+                render();
+            });
         }
 
         function updateScoreResetProgress(timestamp) {
@@ -1223,7 +1250,7 @@
             const next = puyoQueue.shift();
             refillQueue();
             lastRotateFailedState = null;
-            activePiece = { x: 2, y: 1, rot: 0, angle: 0, fallProgress: 0, isLanded: false, isLanding: false, landedAt: null, landingAnimationToken: 0, main: { color: next.main, id: nextPuyoId++ }, sub: { color: next.sub, id: nextPuyoId++ } };
+            activePiece = { x: 2, y: gravityEnabled ? 0 : 1, rot: 0, angle: 0, fallProgress: 0, isLanded: false, isLanding: false, landedAt: null, landingAnimationToken: 0, main: { color: next.main, id: nextPuyoId++ }, sub: { color: next.sub, id: nextPuyoId++ } };
             if (board[activePiece.y][activePiece.x] !== null) { isGameOver = true; activePiece = null; document.getElementById('gameOverMask').classList.remove('hidden'); } else { updateLandingState(); startGravity(); }
             saveResumeData();
         }
@@ -1451,7 +1478,7 @@
             activePiece = prev.activePiece ? { ...prev.activePiece } : null;
             if (activePiece) {
                 activePiece.x = 2;
-                activePiece.y = 1;
+                activePiece.y = gravityEnabled ? 0 : 1;
                 activePiece.rot = 0;
                 activePiece.angle = 0;
                 activePiece.fallProgress = 0;
