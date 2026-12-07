@@ -608,6 +608,8 @@
         const SAVE_STORAGE_KEY = 'PUYO_CHAIN_PRACTICE_RESUME_DATA';
         const START_SETTINGS_STORAGE_KEY = 'PUYO_CHAIN_PRACTICE_START_SETTINGS';
         const INITIAL_TSUMO_DELAY_MS = 1000;
+        const SIDE_BUTTON_MIN_TOUCH_DURATION_MS = 300;
+        const SIDE_BUTTON_MAX_TOUCH_MOVEMENT_PX = 12;
         const LOCK_DELAY_MS = 530;
         const SCORE_RESET_HOLD_MS = 5000;
         const DROP_STEP_DURATION_MS = 16;
@@ -1950,6 +1952,71 @@
         document.addEventListener('touchend', (e) => { if (!isGameGesture || hasSwiped) return; const touchDuration = Date.now() - touchStartTime; if (touchDuration < 350) { const screenX = e.changedTouches[0].clientX; const screenW = window.innerWidth; if (screenX < screenW / 2) rotatePiece(-1); else rotatePiece(1); } }, { passive: false });
 
         const scoreResetBtn = document.getElementById('scoreResetBtn');
+        const sideButtonTouchStates = new WeakMap();
+        const touchClickSuppressionTimers = new WeakMap();
+        function armSideButtonClickSuppression(button) {
+            const existingTimer = touchClickSuppressionTimers.get(button);
+            if (existingTimer !== undefined) clearTimeout(existingTimer);
+            const timer = setTimeout(() => {
+                touchClickSuppressionTimers.delete(button);
+            }, 500);
+            touchClickSuppressionTimers.set(button, timer);
+        }
+
+        function guardSideButtonTouch(button, action) {
+            button.addEventListener('pointerdown', event => {
+                if (event.pointerType !== 'touch' || !event.isPrimary || event.button !== 0) return;
+                event.preventDefault();
+                event.stopPropagation();
+                armSideButtonClickSuppression(button);
+                button.setPointerCapture(event.pointerId);
+                sideButtonTouchStates.set(button, {
+                    pointerId: event.pointerId,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    startedAt: performance.now(),
+                    movedTooFar: false
+                });
+            });
+            button.addEventListener('pointermove', event => {
+                const state = sideButtonTouchStates.get(button);
+                if (!state || state.pointerId !== event.pointerId) return;
+                if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) > SIDE_BUTTON_MAX_TOUCH_MOVEMENT_PX) {
+                    state.movedTooFar = true;
+                }
+            });
+            button.addEventListener('pointerup', event => {
+                const state = sideButtonTouchStates.get(button);
+                if (!state || state.pointerId !== event.pointerId) return;
+                event.preventDefault();
+                event.stopPropagation();
+                armSideButtonClickSuppression(button);
+                sideButtonTouchStates.delete(button);
+                const bounds = button.getBoundingClientRect();
+                const releasedInsideButton = event.clientX >= bounds.left && event.clientX <= bounds.right &&
+                    event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+                const heldLongEnough = performance.now() - state.startedAt >= SIDE_BUTTON_MIN_TOUCH_DURATION_MS;
+                if (!state.movedTooFar && releasedInsideButton && heldLongEnough && !button.disabled) action();
+            });
+            const cancelTouch = event => {
+                const state = sideButtonTouchStates.get(button);
+                if (!state || state.pointerId !== event.pointerId) return;
+                sideButtonTouchStates.delete(button);
+                armSideButtonClickSuppression(button);
+            };
+            button.addEventListener('pointercancel', cancelTouch);
+            button.addEventListener('lostpointercapture', cancelTouch);
+            button.addEventListener('click', event => {
+                const suppressionTimer = touchClickSuppressionTimers.get(button);
+                if (suppressionTimer === undefined || event.detail === 0) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+        }
+
+        guardSideButtonTouch(document.getElementById('undoBtn'), undo);
+        guardSideButtonTouch(document.getElementById('pauseButton'), openResetModal);
+
         document.getElementById('resetModal').addEventListener('click', event => {
             if (event.target === event.currentTarget) closeResetModal();
         });
