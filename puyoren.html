@@ -218,7 +218,10 @@
             box-shadow: 0 0 8px rgba(33, 33, 255, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2);
             transition: transform 0.08s, background 0.15s; pointer-events: auto; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
         }
-        .side-act-btn:active { transform: scale(0.92); }
+        .side-act-btn:active { filter: brightness(1.1); }
+        @media (hover: hover) and (pointer: fine) {
+            .side-act-btn:active { transform: scale(0.92); }
+        }
         .side-act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .btn-reset { background: linear-gradient(180deg, #ff1a1a 0%, #990000 100%); padding: 8px 2px; font-size: 10px; border-color: #ff4d4d; }
@@ -536,7 +539,7 @@
                             </div>
                         </div>
                     </div>
-                    <button id="undoBtn" class="side-act-btn btn-undo" aria-label="1手戻す" onclick="undo()">
+                    <button id="undoBtn" class="side-act-btn btn-undo" aria-label="1手戻す">
                         <svg class="undo-step-icon" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M4 8a9 9 0 1 1-.2 8M4 3v5h5" />
                             <text x="12" y="15.5">1</text>
@@ -545,7 +548,7 @@
                     </button>
                 </div>
                 <div class="right-panel-actions">
-                    <button id="pauseButton" class="side-act-btn btn-reset" onclick="openResetModal()"><span style="font-size: 12px;">■</span><span>停止</span></button>
+                    <button id="pauseButton" class="side-act-btn btn-reset"><span style="font-size: 12px;">■</span><span>停止</span></button>
                 </div>
             </div>
         </div>
@@ -610,6 +613,7 @@
         const INITIAL_TSUMO_DELAY_MS = 1000;
         const SIDE_BUTTON_MIN_TOUCH_DURATION_MS = 300;
         const SIDE_BUTTON_MAX_TOUCH_MOVEMENT_PX = 12;
+        const SIDE_BUTTON_CLICK_SUPPRESSION_MS = 500;
         const LOCK_DELAY_MS = 530;
         const SCORE_RESET_HOLD_MS = 5000;
         const DROP_STEP_DURATION_MS = 16;
@@ -1959,7 +1963,7 @@
             if (existingTimer !== undefined) clearTimeout(existingTimer);
             const timer = setTimeout(() => {
                 touchClickSuppressionTimers.delete(button);
-            }, 500);
+            }, SIDE_BUTTON_CLICK_SUPPRESSION_MS);
             touchClickSuppressionTimers.set(button, timer);
         }
 
@@ -2008,10 +2012,14 @@
             button.addEventListener('lostpointercapture', cancelTouch);
             button.addEventListener('click', event => {
                 const suppressionTimer = touchClickSuppressionTimers.get(button);
-                if (suppressionTimer === undefined || event.detail === 0) return;
+                if (suppressionTimer === undefined) return;
                 event.preventDefault();
                 event.stopImmediatePropagation();
             }, true);
+            button.addEventListener('click', event => {
+                if (touchClickSuppressionTimers.has(button)) return;
+                action();
+            });
         }
 
         guardSideButtonTouch(document.getElementById('undoBtn'), undo);
