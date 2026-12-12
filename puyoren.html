@@ -389,7 +389,7 @@
         .mode-choice-card {
             display: flex; min-height: 60px; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
             border: 2px solid #31317a; border-radius: 10px; background: #08083b; color: #ffffff; text-align: center;
-            transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+            transition: background 0.15s, box-shadow 0.15s;
         }
         .mode-choice-name { font-size: 15px; font-weight: 800; }
         .mode-choice-detail { color: #c7c7e8; font-size: 13px; }
@@ -539,7 +539,7 @@
                 <div id="puyoLayer"></div>
                 <div id="gameOverMask" class="game-over-mask hidden">
                     <div class="game-over-text">ばたんきゅ〜</div>
-                    <button class="side-act-btn btn-reset" style="padding: 10px 20px; font-size: 14px; width: auto;" onclick="openResetModal()">やり直す</button>
+                    <button class="side-act-btn btn-reset game-over-restart-btn" style="padding: 10px 20px; font-size: 14px; width: auto;">やり直す</button>
                 </div>
             </div>
 
@@ -611,8 +611,8 @@
                 </div>
             </section>
 
-            <button class="modal-start-btn" type="button" onclick="confirmReset()">この設定で開始</button>
-            <button class="modal-cancel-btn" onclick="closeResetModal()">つづき</button>
+            <button class="modal-start-btn" type="button">この設定で開始</button>
+            <button class="modal-cancel-btn" type="button">つづき</button>
             <section class="score-reset-section">
                 <div id="scoreResetStatus" class="score-reset-status" aria-live="polite"></div>
                 <button id="scoreResetBtn" class="score-reset-btn" type="button" aria-pressed="false" aria-label="スコアリセット。5秒間長押し">
@@ -644,8 +644,11 @@
         const GRAVITY_INTERVALS = [0, 1200, 530, 270, 110, 60];
 
         const MASTER_PUYO_THEMES = {
-            1: { base: '#ff1744', stroke: '#9c041d' }, 2: { base: '#0088ff', stroke: '#0040aa' }, 
-            3: { base: '#00c853', stroke: '#006224' }, 4: { base: '#ffd600', stroke: '#926e00' }, 5: { base: '#d500f9', stroke: '#66008b' }  
+            1: { base: '#ff1744', stroke: '#9c041d', pupil: '#7a1025' },
+            2: { base: '#0088ff', stroke: '#0040aa', pupil: '#003b70' },
+            3: { base: '#00c853', stroke: '#006224', pupil: '#005a2b' },
+            4: { base: '#ffd600', stroke: '#926e00', pupil: '#705500' },
+            5: { base: '#d500f9', stroke: '#66008b', pupil: '#52006c' }
         };
 
         const ROTATIONS = [{ dx: 0, dy: -1 }, { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }];
@@ -670,6 +673,7 @@
         let pausedLockDelayRemaining = null;
         let scoreResetHoldStartedAt = null;
         let scoreResetHoldFrame = null;
+        let scoreResetHoldCompleted = false;
         let modalTitlePuyoTimer = null;
         let modalTitlePuyoRightTimer = null;
         let pendingQueueAdvance = null;
@@ -904,7 +908,7 @@
             if (!colorIndex || !MASTER_PUYO_THEMES[colorIndex]) return '';
             const theme = MASTER_PUYO_THEMES[colorIndex];
             const pupils = pupilOffsets || [{ x: 0, y: 0 }, { x: 0, y: 0 }];
-            const centeredEyesHTML = `<g class="puyo-eyes"><circle cx="15.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="1.5" /><circle cx="29.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="1.5" /><circle class="puyo-pupil" cx="15.5" cy="28" r="2" fill="#0f172a" transform="translate(${pupils[0]?.x || 0} ${pupils[0]?.y || 0})" /><circle class="puyo-pupil" cx="29.5" cy="28" r="2" fill="#0f172a" transform="translate(${pupils[1]?.x || 0} ${pupils[1]?.y || 0})" /></g>`;            
+            const centeredEyesHTML = `<g class="puyo-eyes"><circle cx="15.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="1.5" /><circle cx="29.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="1.5" /><circle class="puyo-pupil" cx="15.5" cy="28" r="2" fill="${theme.pupil}" transform="translate(${pupils[0]?.x || 0} ${pupils[0]?.y || 0})" /><circle class="puyo-pupil" cx="29.5" cy="28" r="2" fill="${theme.pupil}" transform="translate(${pupils[1]?.x || 0} ${pupils[1]?.y || 0})" /></g>`;            
             const highlightHTML = `<ellipse cx="12" cy="14" rx="6" ry="3" fill="#ffffff" opacity="0.6" transform="rotate(-25 12 14)" />`;
             const baseShapePath = isBurst
                 ? "M 22.5 2 A 20.5 20.5 0 1 1 22.5 43 A 20.5 20.5 0 1 1 22.5 2 Z"
@@ -1243,15 +1247,8 @@
                 scoreResetHoldFrame = null;
                 button.classList.remove('holding');
                 button.setAttribute('aria-pressed', 'false');
-                button.querySelector('.score-reset-progress').style.width = '0';
-                maxScore = 0;
-                maxChainCount = 0;
-                maxAllClearCount = 0;
-                currentScore = 0;
-                currentAllClearCount = 0;
-                updateStatsUI();
-                saveResumeData();
-                document.getElementById('scoreResetStatus').textContent = '✔︎';
+                scoreResetHoldCompleted = true;
+                document.getElementById('scoreResetStatus').textContent = '離して確定';
                 return;
             }
             scoreResetHoldFrame = requestAnimationFrame(updateScoreResetProgress);
@@ -1259,6 +1256,7 @@
 
         function startScoreResetHold() {
             if (scoreResetHoldStartedAt !== null) return;
+            scoreResetHoldCompleted = false;
             scoreResetHoldStartedAt = performance.now();
             const button = document.getElementById('scoreResetBtn');
             button.classList.add('holding');
@@ -1267,8 +1265,12 @@
             scoreResetHoldFrame = requestAnimationFrame(updateScoreResetProgress);
         }
 
-        function cancelScoreResetHold() {
-            if (scoreResetHoldStartedAt === null) return;
+        function finishScoreResetHold() {
+            if (scoreResetHoldStartedAt === null && !scoreResetHoldCompleted) return;
+            if (scoreResetHoldStartedAt !== null &&
+                performance.now() - scoreResetHoldStartedAt >= SCORE_RESET_HOLD_MS) {
+                scoreResetHoldCompleted = true;
+            }
             scoreResetHoldStartedAt = null;
             if (scoreResetHoldFrame !== null) cancelAnimationFrame(scoreResetHoldFrame);
             scoreResetHoldFrame = null;
@@ -1276,6 +1278,34 @@
             button.classList.remove('holding');
             button.setAttribute('aria-pressed', 'false');
             button.querySelector('.score-reset-progress').style.width = '0';
+            if (!scoreResetHoldCompleted) {
+                document.getElementById('scoreResetStatus').textContent = '';
+                return;
+            }
+            scoreResetHoldCompleted = false;
+            runAfterControlRelease(button, () => {
+                maxScore = 0;
+                maxChainCount = 0;
+                maxAllClearCount = 0;
+                currentScore = 0;
+                currentAllClearCount = 0;
+                updateStatsUI();
+                saveResumeData();
+                document.getElementById('scoreResetStatus').textContent = '✔︎';
+            });
+        }
+
+        function cancelScoreResetHold() {
+            if (scoreResetHoldStartedAt === null && !scoreResetHoldCompleted) return;
+            scoreResetHoldStartedAt = null;
+            scoreResetHoldCompleted = false;
+            if (scoreResetHoldFrame !== null) cancelAnimationFrame(scoreResetHoldFrame);
+            scoreResetHoldFrame = null;
+            const button = document.getElementById('scoreResetBtn');
+            button.classList.remove('holding');
+            button.setAttribute('aria-pressed', 'false');
+            button.querySelector('.score-reset-progress').style.width = '0';
+            document.getElementById('scoreResetStatus').textContent = '';
         }
 
         function spawnPiece() {
@@ -1822,7 +1852,7 @@
                             }
                             if (el.getAttribute('data-pupils') !== pupilState) {
                                 const pupils = item.pupilOffsets || [{ x: 0, y: 0 }, { x: 0, y: 0 }];
-                                el.querySelectorAll('circle[fill="#0f172a"]').forEach((pupil, index) => {
+                                el.querySelectorAll('.puyo-pupil').forEach((pupil, index) => {
                                     pupil.setAttribute('transform', `translate(${pupils[index]?.x || 0} ${pupils[index]?.y || 0})`);
                                 });
                                 el.setAttribute('data-pupils', pupilState);
@@ -1990,6 +2020,9 @@
         const pressedControlCounts = new Map();
         const pressedControlPointers = new Map();
         const pressedControlTouches = new Map();
+        const pressedControlKeys = new Map();
+        const pendingRadioKeyboardSelections = new Map();
+        const controlReleaseAnimations = new WeakMap();
         const getPressableControl = target =>
             target instanceof Element ? target.closest(pressableControlSelector) : null;
         const isPressableDisabled = control =>
@@ -2000,18 +2033,36 @@
             control.classList.remove('jelly-release');
             control.classList.add('is-pressed');
         };
+        const startControlReleaseAnimation = control => {
+            control.classList.remove('jelly-release');
+            void control.offsetWidth;
+            control.classList.add('jelly-release');
+            const animation = control.getAnimations().find(candidate => candidate.animationName === 'buttonJellyRelease');
+            const completion = (animation ? animation.finished.catch(() => {}) : sleep(420))
+                .then(() => {
+                    if (controlReleaseAnimations.get(control) === completion) {
+                        control.classList.remove('jelly-release');
+                        controlReleaseAnimations.delete(control);
+                    }
+                });
+            controlReleaseAnimations.set(control, completion);
+            return completion;
+        };
         const endControlPress = control => {
-            if (!control) return;
+            if (!control) return Promise.resolve();
             const activeCount = pressedControlCounts.get(control) || 0;
             if (activeCount <= 1) {
                 pressedControlCounts.delete(control);
                 control.classList.remove('is-pressed');
-                control.classList.remove('jelly-release');
-                void control.offsetWidth;
-                control.classList.add('jelly-release');
+                return startControlReleaseAnimation(control);
             } else {
                 pressedControlCounts.set(control, activeCount - 1);
+                return Promise.resolve();
             }
+        };
+        const runAfterControlRelease = (control, action) => {
+            const completion = controlReleaseAnimations.get(control) || startControlReleaseAnimation(control);
+            completion.then(action);
         };
         document.addEventListener('pointerdown', event => {
             if (event.pointerType === 'touch') return;
@@ -2046,6 +2097,48 @@
         };
         document.addEventListener('touchend', finishControlTouches, { capture: true, passive: true });
         document.addEventListener('touchcancel', finishControlTouches, { capture: true, passive: true });
+        document.addEventListener('keydown', event => {
+            if (['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'].includes(event.key) &&
+                event.target instanceof HTMLInputElement &&
+                event.target.matches('input[name="colorCount"]')) {
+                event.preventDefault();
+                if (event.repeat) return;
+                const radios = Array.from(document.querySelectorAll('input[name="colorCount"]'));
+                const currentIndex = radios.indexOf(event.target);
+                const direction = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+                const nextRadio = radios[(currentIndex + direction + radios.length) % radios.length];
+                const option = nextRadio.closest('.mode-option');
+                beginControlPress(option);
+                pendingRadioKeyboardSelections.set(event.code, { radio: nextRadio, option });
+            }
+            if (event.repeat || !['Enter', ' '].includes(event.key)) return;
+            const control = getPressableControl(event.target);
+            if (!control || isPressableDisabled(control)) return;
+            const pressKey = `${event.code}:${control.className}`;
+            if (pressedControlKeys.has(pressKey)) return;
+            pressedControlKeys.set(pressKey, control);
+            beginControlPress(control);
+        }, { capture: true });
+        document.addEventListener('keyup', event => {
+            if (!['Enter', ' '].includes(event.key)) return;
+            const control = getPressableControl(event.target);
+            if (!control) return;
+            const pressKey = `${event.code}:${control.className}`;
+            if (!pressedControlKeys.has(pressKey)) return;
+            pressedControlKeys.delete(pressKey);
+            endControlPress(control);
+        }, { capture: true });
+        document.addEventListener('keyup', event => {
+            const selection = pendingRadioKeyboardSelections.get(event.code);
+            if (!selection) return;
+            pendingRadioKeyboardSelections.delete(event.code);
+            endControlPress(selection.option);
+            runAfterControlRelease(selection.option, () => {
+                selection.radio.checked = true;
+                selection.radio.focus();
+                selection.radio.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }, { capture: true });
         document.addEventListener('animationend', event => {
             if (event.animationName === 'buttonJellyRelease') event.target.classList.remove('jelly-release');
         });
@@ -2114,7 +2207,9 @@
                 const releasedElement = document.elementFromPoint(touch.clientX, touch.clientY);
                 const releasedInsideButton = releasedElement === button || button.contains(releasedElement);
                 const heldLongEnough = performance.now() - state.startedAt >= SIDE_BUTTON_MIN_TOUCH_DURATION_MS;
-                if (!state.movedTooFar && releasedInsideButton && heldLongEnough && !button.disabled) action();
+                if (!state.movedTooFar && releasedInsideButton && heldLongEnough && !button.disabled) {
+                    runAfterControlRelease(button, action);
+                }
             });
             button.addEventListener('touchcancel', event => {
                 if (!touchState) return;
@@ -2137,12 +2232,35 @@
                     event.stopImmediatePropagation();
                     return;
                 }
-                action();
+                event.preventDefault();
+                runAfterControlRelease(button, action);
             });
         }
 
         guardSideButtonTouch(document.getElementById('undoBtn'), undo);
         guardSideButtonTouch(document.getElementById('pauseButton'), openResetModal);
+        document.querySelector('.modal-start-btn').addEventListener('click', event => {
+            event.preventDefault();
+            runAfterControlRelease(event.currentTarget, confirmReset);
+        });
+        document.querySelector('.modal-cancel-btn').addEventListener('click', event => {
+            event.preventDefault();
+            runAfterControlRelease(event.currentTarget, closeResetModal);
+        });
+        document.querySelector('.game-over-restart-btn').addEventListener('click', event => {
+            event.preventDefault();
+            runAfterControlRelease(event.currentTarget, openResetModal);
+        });
+        document.addEventListener('click', event => {
+            const option = getPressableControl(event.target);
+            if (!option?.matches('.mode-option')) return;
+            const radio = option.querySelector('input[name="colorCount"]');
+            event.preventDefault();
+            event.stopPropagation();
+            if (radio.checked) return;
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change', { bubbles: true }));
+        }, { capture: true });
 
         document.getElementById('resetModal').addEventListener('click', event => {
             if (event.target === event.currentTarget) closeResetModal();
@@ -2150,7 +2268,7 @@
         scoreResetBtn.addEventListener('pointerdown', event => {
             if (event.button === 0) startScoreResetHold();
         });
-        scoreResetBtn.addEventListener('pointerup', cancelScoreResetHold);
+        scoreResetBtn.addEventListener('pointerup', finishScoreResetHold);
         scoreResetBtn.addEventListener('pointercancel', cancelScoreResetHold);
         scoreResetBtn.addEventListener('pointerleave', cancelScoreResetHold);
         scoreResetBtn.addEventListener('keydown', event => {
@@ -2160,7 +2278,7 @@
             }
         });
         scoreResetBtn.addEventListener('keyup', event => {
-            if (event.key === ' ' || event.key === 'Enter') cancelScoreResetHold();
+            if (event.key === ' ' || event.key === 'Enter') finishScoreResetHold();
         });
         window.addEventListener('blur', cancelScoreResetHold);
         document.addEventListener('visibilitychange', () => {
