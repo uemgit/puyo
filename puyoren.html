@@ -216,12 +216,9 @@
             width: 100%; border: 2px solid #2121ff; border-radius: 8px; font-weight: 800; color: #ffffff; cursor: pointer;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
             box-shadow: 0 0 8px rgba(33, 33, 255, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-            transition: transform 0.08s, background 0.15s; pointer-events: auto; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+            pointer-events: auto; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
         }
         .side-act-btn:active { filter: brightness(1.1); }
-        @media (hover: hover) and (pointer: fine) {
-            .side-act-btn:active { transform: scale(0.92); }
-        }
         .side-act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .btn-reset { background: linear-gradient(180deg, #ff1a1a 0%, #990000 100%); padding: 8px 2px; font-size: 10px; border-color: #ff4d4d; }
@@ -437,7 +434,6 @@
         .modal-start-btn[data-difficulty="3"] { border-color: #ff6699; background: linear-gradient(135deg, #ff6699 0%, #a51043 100%); }
         .modal-start-btn[data-difficulty="4"] { border-color: #ffaa33; background: linear-gradient(135deg, #ffaa33 0%, #a64b00 100%); }
         .modal-start-btn[data-difficulty="5"] { border-color: #e62e5c; background: linear-gradient(135deg, #e62e5c 0%, #8f1537 100%); }
-        .modal-start-btn:active { transform: scale(0.97); }
         
         .score-reset-section { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; min-height: 36px; }
         .score-reset-btn {
@@ -453,6 +449,28 @@
 
         .modal-cancel-btn { align-self: center; min-width: 140px; min-height: 44px; background: transparent; border: 1px solid #2121ff; border-radius: 10px; color: #ffff00; font-size: 14px; font-weight: 800; cursor: pointer; padding: 10px 24px; }
         .modal-start-btn:focus-visible, .modal-cancel-btn:focus-visible { outline: 3px solid #ffff00; outline-offset: 2px; }
+        .side-act-btn, .modal-start-btn, .modal-cancel-btn, .score-reset-btn, .mode-option {
+            transform-origin: center;
+            transition: transform 100ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .side-act-btn.is-pressed:not(:disabled), .modal-start-btn.is-pressed, .modal-cancel-btn.is-pressed,
+        .score-reset-btn.is-pressed, .mode-option.is-pressed,
+        .side-act-btn:active:not(:disabled), .modal-start-btn:active, .modal-cancel-btn:active,
+        .score-reset-btn:active, .mode-option:active {
+            transform: scale(1.08);
+        }
+        .side-act-btn.jelly-release, .modal-start-btn.jelly-release, .modal-cancel-btn.jelly-release,
+        .score-reset-btn.jelly-release, .mode-option.jelly-release {
+            animation: buttonJellyRelease 420ms ease-out;
+        }
+        @keyframes buttonJellyRelease {
+            0% { transform: scale(1.08, 1.08); }
+            28% { transform: scale(0.94, 1.12) rotate(-1deg); }
+            48% { transform: scale(1.06, 0.96) rotate(0.8deg); }
+            68% { transform: scale(0.98, 1.03) rotate(-0.4deg); }
+            84% { transform: scale(1.01, 0.99); }
+            100% { transform: scale(1); }
+        }
         @media (max-height: 520px) {
             .modal-card { padding: 12px 18px; gap: 8px; }
             .modal-title { min-height: 70px; }
@@ -1968,6 +1986,69 @@
         document.addEventListener('keydown', () => {
             lastSideButtonPointerType = 'keyboard';
         }, { capture: true });
+        const pressableControlSelector = '.side-act-btn, .modal-start-btn, .modal-cancel-btn, .score-reset-btn, .mode-option';
+        const pressedControlCounts = new Map();
+        const pressedControlPointers = new Map();
+        const pressedControlTouches = new Map();
+        const getPressableControl = target =>
+            target instanceof Element ? target.closest(pressableControlSelector) : null;
+        const isPressableDisabled = control =>
+            control.matches('button:disabled') || Boolean(control.querySelector('input:disabled'));
+        const beginControlPress = control => {
+            if (!control || isPressableDisabled(control)) return;
+            pressedControlCounts.set(control, (pressedControlCounts.get(control) || 0) + 1);
+            control.classList.remove('jelly-release');
+            control.classList.add('is-pressed');
+        };
+        const endControlPress = control => {
+            if (!control) return;
+            const activeCount = pressedControlCounts.get(control) || 0;
+            if (activeCount <= 1) {
+                pressedControlCounts.delete(control);
+                control.classList.remove('is-pressed');
+                control.classList.remove('jelly-release');
+                void control.offsetWidth;
+                control.classList.add('jelly-release');
+            } else {
+                pressedControlCounts.set(control, activeCount - 1);
+            }
+        };
+        document.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'touch') return;
+            const control = getPressableControl(event.target);
+            if (!control || isPressableDisabled(control)) return;
+            pressedControlPointers.set(event.pointerId, control);
+            beginControlPress(control);
+        }, { capture: true, passive: true });
+        const finishControlPointer = event => {
+            const control = pressedControlPointers.get(event.pointerId);
+            if (!control) return;
+            pressedControlPointers.delete(event.pointerId);
+            endControlPress(control);
+        };
+        document.addEventListener('pointerup', finishControlPointer, { capture: true, passive: true });
+        document.addEventListener('pointercancel', finishControlPointer, { capture: true, passive: true });
+        document.addEventListener('touchstart', event => {
+            const control = getPressableControl(event.target);
+            if (!control || isPressableDisabled(control)) return;
+            for (const touch of event.changedTouches) {
+                pressedControlTouches.set(touch.identifier, control);
+                beginControlPress(control);
+            }
+        }, { capture: true, passive: true });
+        const finishControlTouches = event => {
+            for (const touch of event.changedTouches) {
+                const control = pressedControlTouches.get(touch.identifier);
+                if (!control) continue;
+                pressedControlTouches.delete(touch.identifier);
+                endControlPress(control);
+            }
+        };
+        document.addEventListener('touchend', finishControlTouches, { capture: true, passive: true });
+        document.addEventListener('touchcancel', finishControlTouches, { capture: true, passive: true });
+        document.addEventListener('animationend', event => {
+            if (event.animationName === 'buttonJellyRelease') event.target.classList.remove('jelly-release');
+        });
         document.addEventListener('touchstart', event => {
             lastSideButtonPointerType = 'touch';
             for (const touch of event.changedTouches) {
