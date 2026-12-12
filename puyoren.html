@@ -644,11 +644,11 @@
         const GRAVITY_INTERVALS = [0, 1200, 530, 270, 110, 60];
 
         const MASTER_PUYO_THEMES = {
-            1: { base: '#ff1744', stroke: '#9c041d', pupil: '#7a1025' },
-            2: { base: '#0088ff', stroke: '#0040aa', pupil: '#003b70' },
-            3: { base: '#00c853', stroke: '#006224', pupil: '#005a2b' },
-            4: { base: '#ffd600', stroke: '#926e00', pupil: '#705500' },
-            5: { base: '#d500f9', stroke: '#66008b', pupil: '#52006c' }
+            1: { base: '#ff1744', stroke: '#9c041d', pupil: '#9c041d' },
+            2: { base: '#0088ff', stroke: '#0040aa', pupil: '#0040aa' },
+            3: { base: '#00c853', stroke: '#006224', pupil: '#006224' },
+            4: { base: '#ffd600', stroke: '#926e00', pupil: '#926e00' },
+            5: { base: '#d500f9', stroke: '#66008b', pupil: '#66008b' }
         };
 
         const ROTATIONS = [{ dx: 0, dy: -1 }, { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }];
@@ -908,7 +908,7 @@
             if (!colorIndex || !MASTER_PUYO_THEMES[colorIndex]) return '';
             const theme = MASTER_PUYO_THEMES[colorIndex];
             const pupils = pupilOffsets || [{ x: 0, y: 0 }, { x: 0, y: 0 }];
-            const centeredEyesHTML = `<g class="puyo-eyes"><circle cx="15.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="1.5" /><circle cx="29.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="1.5" /><circle class="puyo-pupil" cx="15.5" cy="28" r="2" fill="${theme.pupil}" transform="translate(${pupils[0]?.x || 0} ${pupils[0]?.y || 0})" /><circle class="puyo-pupil" cx="29.5" cy="28" r="2" fill="${theme.pupil}" transform="translate(${pupils[1]?.x || 0} ${pupils[1]?.y || 0})" /></g>`;            
+            const centeredEyesHTML = `<g class="puyo-eyes"><circle cx="15.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="0" /><circle cx="29.5" cy="28" r="5.8" fill="#ffffff" stroke="${theme.stroke}" stroke-width="0" /><circle class="puyo-pupil" cx="15.5" cy="28" r="2.5" fill="${theme.pupil}" transform="translate(${pupils[0]?.x || 0} ${pupils[0]?.y || 0})" /><circle class="puyo-pupil" cx="29.5" cy="28" r="2.5" fill="${theme.pupil}" transform="translate(${pupils[1]?.x || 0} ${pupils[1]?.y || 0})" /></g>`;            
             const highlightHTML = `<ellipse cx="12" cy="14" rx="6" ry="3" fill="#ffffff" opacity="0.6" transform="rotate(-25 12 14)" />`;
             const baseShapePath = isBurst
                 ? "M 22.5 2 A 20.5 20.5 0 1 1 22.5 43 A 20.5 20.5 0 1 1 22.5 2 Z"
