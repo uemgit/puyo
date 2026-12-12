@@ -1956,68 +1956,106 @@
         document.addEventListener('touchend', (e) => { if (!isGameGesture || hasSwiped) return; const touchDuration = Date.now() - touchStartTime; if (touchDuration < 350) { const screenX = e.changedTouches[0].clientX; const screenW = window.innerWidth; if (screenX < screenW / 2) rotatePiece(-1); else rotatePiece(1); } }, { passive: false });
 
         const scoreResetBtn = document.getElementById('scoreResetBtn');
-        const sideButtonTouchStates = new WeakMap();
-        const touchClickSuppressionTimers = new WeakMap();
-        function armSideButtonClickSuppression(button) {
-            const existingTimer = touchClickSuppressionTimers.get(button);
-            if (existingTimer !== undefined) clearTimeout(existingTimer);
-            const timer = setTimeout(() => {
-                touchClickSuppressionTimers.delete(button);
-            }, SIDE_BUTTON_CLICK_SUPPRESSION_MS);
-            touchClickSuppressionTimers.set(button, timer);
-        }
-
-        function guardSideButtonTouch(button, action) {
-            button.addEventListener('pointerdown', event => {
-                if (event.pointerType !== 'touch' || !event.isPrimary || event.button !== 0) return;
-                event.preventDefault();
-                event.stopPropagation();
-                armSideButtonClickSuppression(button);
-                button.setPointerCapture(event.pointerId);
-                sideButtonTouchStates.set(button, {
-                    pointerId: event.pointerId,
-                    startX: event.clientX,
-                    startY: event.clientY,
-                    startedAt: performance.now(),
-                    movedTooFar: false
-                });
-            });
-            button.addEventListener('pointermove', event => {
-                const state = sideButtonTouchStates.get(button);
-                if (!state || state.pointerId !== event.pointerId) return;
-                if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) > SIDE_BUTTON_MAX_TOUCH_MOVEMENT_PX) {
-                    state.movedTooFar = true;
+        const sideButtonClickSuppressionUntil = new WeakMap();
+        let lastSideButtonPointerType = null;
+        const guardedSideButtons = [
+            document.getElementById('undoBtn'),
+            document.getElementById('pauseButton')
+        ];
+        document.addEventListener('pointerdown', event => {
+            lastSideButtonPointerType = event.pointerType;
+        }, { capture: true, passive: true });
+        document.addEventListener('keydown', () => {
+            lastSideButtonPointerType = 'keyboard';
+        }, { capture: true });
+        document.addEventListener('touchstart', event => {
+            lastSideButtonPointerType = 'touch';
+            for (const touch of event.changedTouches) {
+                for (const button of guardedSideButtons) {
+                    const bounds = button.getBoundingClientRect();
+                    const padding = SIDE_BUTTON_MAX_TOUCH_MOVEMENT_PX;
+                    if (touch.clientX >= bounds.left - padding && touch.clientX <= bounds.right + padding &&
+                        touch.clientY >= bounds.top - padding && touch.clientY <= bounds.bottom + padding) {
+                        sideButtonClickSuppressionUntil.set(button, Infinity);
+                    }
+                }
+            }
+        }, { capture: true, passive: true });
+        const finishSideButtonTouch = () => {
+            const suppressUntil = performance.now() + SIDE_BUTTON_CLICK_SUPPRESSION_MS;
+            guardedSideButtons.forEach(button => {
+                if (sideButtonClickSuppressionUntil.get(button) === Infinity) {
+                    sideButtonClickSuppressionUntil.set(button, suppressUntil);
                 }
             });
-            button.addEventListener('pointerup', event => {
-                const state = sideButtonTouchStates.get(button);
-                if (!state || state.pointerId !== event.pointerId) return;
+        };
+        document.addEventListener('touchend', finishSideButtonTouch, { capture: true, passive: true });
+        document.addEventListener('touchcancel', finishSideButtonTouch, { capture: true, passive: true });
+
+        function guardSideButtonTouch(button, action) {
+            let touchState = null;
+            const findTouch = (touchList, identifier) =>
+                Array.from(touchList).find(touch => touch.identifier === identifier);
+
+            button.addEventListener('touchstart', event => {
+                if (!touchState && event.changedTouches.length === 1) {
+                    const touch = event.changedTouches[0];
+                    touchState = {
+                        identifier: touch.identifier,
+                        startX: touch.clientX,
+                        startY: touch.clientY,
+                        startedAt: performance.now(),
+                        movedTooFar: false
+                    };
+                }
                 event.preventDefault();
                 event.stopPropagation();
-                armSideButtonClickSuppression(button);
-                sideButtonTouchStates.delete(button);
-                const bounds = button.getBoundingClientRect();
-                const releasedInsideButton = event.clientX >= bounds.left && event.clientX <= bounds.right &&
-                    event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+            });
+            button.addEventListener('touchmove', event => {
+                if (!touchState) return;
+                const touch = findTouch(event.changedTouches, touchState.identifier);
+                if (!touch) return;
+                event.preventDefault();
+                event.stopPropagation();
+                if (Math.hypot(touch.clientX - touchState.startX, touch.clientY - touchState.startY) > SIDE_BUTTON_MAX_TOUCH_MOVEMENT_PX) {
+                    touchState.movedTooFar = true;
+                }
+            });
+            button.addEventListener('touchend', event => {
+                if (!touchState) return;
+                const state = touchState;
+                const touch = findTouch(event.changedTouches, state.identifier);
+                if (!touch) return;
+                event.preventDefault();
+                event.stopPropagation();
+                touchState = null;
+                sideButtonClickSuppressionUntil.set(button, performance.now() + SIDE_BUTTON_CLICK_SUPPRESSION_MS);
+                const releasedElement = document.elementFromPoint(touch.clientX, touch.clientY);
+                const releasedInsideButton = releasedElement === button || button.contains(releasedElement);
                 const heldLongEnough = performance.now() - state.startedAt >= SIDE_BUTTON_MIN_TOUCH_DURATION_MS;
                 if (!state.movedTooFar && releasedInsideButton && heldLongEnough && !button.disabled) action();
             });
-            const cancelTouch = event => {
-                const state = sideButtonTouchStates.get(button);
-                if (!state || state.pointerId !== event.pointerId) return;
-                sideButtonTouchStates.delete(button);
-                armSideButtonClickSuppression(button);
-            };
-            button.addEventListener('pointercancel', cancelTouch);
-            button.addEventListener('lostpointercapture', cancelTouch);
+            button.addEventListener('touchcancel', event => {
+                if (!touchState) return;
+                event.preventDefault();
+                event.stopPropagation();
+                touchState = null;
+                sideButtonClickSuppressionUntil.set(button, performance.now() + SIDE_BUTTON_CLICK_SUPPRESSION_MS);
+            });
             button.addEventListener('click', event => {
-                const suppressionTimer = touchClickSuppressionTimers.get(button);
-                if (suppressionTimer === undefined) return;
+                if (lastSideButtonPointerType !== 'touch') return;
+                if (performance.now() >= (sideButtonClickSuppressionUntil.get(button) || 0)) return;
                 event.preventDefault();
                 event.stopImmediatePropagation();
             }, true);
             button.addEventListener('click', event => {
-                if (touchClickSuppressionTimers.has(button)) return;
+                const keyboardClick = event.detail === 0 && lastSideButtonPointerType !== 'touch';
+                const pointerClick = ['mouse', 'pen'].includes(lastSideButtonPointerType);
+                if (!keyboardClick && !pointerClick) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    return;
+                }
                 action();
             });
         }
