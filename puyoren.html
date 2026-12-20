@@ -435,19 +435,35 @@
         .modal-start-btn[data-difficulty="4"] { border-color: #ffaa33; background: linear-gradient(135deg, #ffaa33 0%, #a64b00 100%); }
         .modal-start-btn[data-difficulty="5"] { border-color: #e62e5c; background: linear-gradient(135deg, #e62e5c 0%, #8f1537 100%); }
         
-        .score-reset-section { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; min-height: 36px; }
+        .score-reset-section { display: flex; align-items: center; justify-content: flex-end; width: 100%; min-height: 40px; margin-top: 8px; }
         .score-reset-btn {
-            position: relative; overflow: hidden; isolation: isolate; flex: 0 0 auto; width: 112px; min-height: 30px; padding: 4px 8px;
-            border: 1px solid rgba(33, 33, 255, 0.6); border-radius: 7px; background: transparent; color: #ffffff;
-            font-size: 12px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 4px;
+            flex: 0 0 auto; width: 128px; min-height: 40px; padding: 3px 8px 3px 4px;
+            border: 1px solid rgba(33, 33, 255, 0.8); border-radius: 9px; background: #08083b; color: #ffffff;
+            font-size: 12px; font-weight: 700; cursor: pointer;
             touch-action: none; user-select: none; -webkit-user-select: none;
         }
         .score-reset-btn:active { background: rgba(33, 33, 255, 0.2); }
-        .score-reset-progress { position: absolute; z-index: 0; inset: 0 auto 0 0; width: 0; background: #ffff00; opacity: 0.6; pointer-events: none; }
-        .score-reset-label { position: relative; z-index: 1; pointer-events: none; }
-        .score-reset-status { display: flex; flex: 0 0 20px; align-items: center; justify-content: center; min-width: 20px; min-height: 36px; color: #ffff00; font-size: 18px; font-weight: 900; text-align: center; }
+        .score-reset-visual { width: 32px; height: 32px; flex: 0 0 32px; color: #00d9ff; }
+        .score-reset-visual svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .score-reset-ring-track, .score-reset-ring-progress { fill: none; stroke-width: 3; }
+        .score-reset-ring-track { stroke: #555577; }
+        .score-reset-ring-progress {
+            stroke: currentColor; stroke-dasharray: 100.53; stroke-dashoffset: calc(100.53 * (1 - var(--hold-progress, 0)));
+            stroke-linecap: round; transform: rotate(-90deg); transform-origin: 20px 20px;
+            transition: stroke-dashoffset 40ms linear;
+        }
+        .score-reset-visual[data-state="ready"], .score-reset-visual[data-state="success"] { color: #ffff00; }
+        .score-reset-visual[data-state="success"] .score-reset-ring-progress { stroke-dashoffset: 0; }
+        .score-reset-icon { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        .score-reset-success-icon { display: none; }
+        .score-reset-trash-lid { transform-origin: 16px 13px; transition: transform 180ms ease-out; }
+        .score-reset-visual[data-state="ready"] .score-reset-trash-lid { transform: rotate(-35deg) translateY(-1px); }
+        .score-reset-visual[data-state="success"] .score-reset-trash-icon { display: none; }
+        .score-reset-visual[data-state="success"] .score-reset-success-icon { display: block; }
+        .score-reset-label { flex: 1; text-align: center; white-space: nowrap; pointer-events: none; }
 
-        .modal-cancel-btn { align-self: center; min-width: 140px; min-height: 44px; background: transparent; border: 1px solid #2121ff; border-radius: 10px; color: #ffff00; font-size: 14px; font-weight: 800; cursor: pointer; padding: 10px 24px; }
+        .modal-cancel-btn { align-self: stretch; width: 100%; min-height: 48px; background: transparent; border: 1px solid #2121ff; border-radius: 10px; color: #ffff00; font-size: 16px; font-weight: 900; cursor: pointer; padding: 10px 16px; }
         .modal-start-btn:focus-visible, .modal-cancel-btn:focus-visible { outline: 3px solid #ffff00; outline-offset: 2px; }
         .side-act-btn, .modal-start-btn, .modal-cancel-btn, .score-reset-btn, .mode-option {
             transform-origin: center;
@@ -614,10 +630,21 @@
             <button class="modal-start-btn" type="button">この設定で開始</button>
             <button class="modal-cancel-btn" type="button">つづき</button>
             <section class="score-reset-section">
-                <div id="scoreResetStatus" class="score-reset-status" aria-live="polite"></div>
                 <button id="scoreResetBtn" class="score-reset-btn" type="button" aria-pressed="false" aria-label="スコアリセット。5秒間長押し">
-                    <span class="score-reset-progress" aria-hidden="true"></span>
-                    <span class="score-reset-label">⚙記録クリア</span>
+                    <span id="scoreResetVisual" class="score-reset-visual" data-state="idle" aria-hidden="true">
+                        <svg viewBox="0 0 40 40">
+                            <circle class="score-reset-ring-track" cx="20" cy="20" r="16" />
+                            <circle class="score-reset-ring-progress" cx="20" cy="20" r="16" />
+                            <g class="score-reset-icon score-reset-trash-icon">
+                                <path class="score-reset-trash-lid" d="M11 13h18M15 13v-2h10v2" />
+                                <path d="m13 15 1 14h12l1-14M17 18v8M23 18v8" />
+                            </g>
+                            <g class="score-reset-icon score-reset-success-icon">
+                                <path d="m12 20 5 5 11-11" />
+                            </g>
+                        </svg>
+                    </span>
+                    <span class="score-reset-label">記録クリア</span>
                 </button>
             </section>
         </div>
@@ -674,6 +701,7 @@
         let scoreResetHoldStartedAt = null;
         let scoreResetHoldFrame = null;
         let scoreResetHoldCompleted = false;
+        let scoreResetFeedbackTimer = null;
         let modalTitlePuyoTimer = null;
         let modalTitlePuyoRightTimer = null;
         let pendingQueueAdvance = null;
@@ -1153,7 +1181,7 @@
             modal.classList.remove('active');
             modal.setAttribute('aria-hidden', 'true');
             stopModalTitlePuyoAnimation();
-            document.getElementById('scoreResetStatus').textContent = '';
+            resetScoreResetVisual();
             resumeGame();
             document.getElementById('pauseButton').focus();
         }
@@ -1239,29 +1267,47 @@
             if (scoreResetHoldStartedAt === null) return;
             const elapsed = timestamp - scoreResetHoldStartedAt;
             const progress = Math.min(1, elapsed / SCORE_RESET_HOLD_MS);
-            const button = document.getElementById('scoreResetBtn');
-            button.querySelector('.score-reset-progress').style.width = `${progress * 100}%`;
+            setScoreResetVisual(progress, 'holding');
 
             if (progress >= 1) {
                 scoreResetHoldStartedAt = null;
                 scoreResetHoldFrame = null;
+                const button = document.getElementById('scoreResetBtn');
                 button.classList.remove('holding');
                 button.setAttribute('aria-pressed', 'false');
                 scoreResetHoldCompleted = true;
-                document.getElementById('scoreResetStatus').textContent = '離して確定';
+                setScoreResetVisual(1, 'ready');
+                button.setAttribute('aria-label', '記録クリア: 長押し完了。離すと実行');
                 return;
             }
             scoreResetHoldFrame = requestAnimationFrame(updateScoreResetProgress);
         }
 
+        function setScoreResetVisual(progress, state) {
+            const visual = document.getElementById('scoreResetVisual');
+            visual.style.setProperty('--hold-progress', String(progress));
+            visual.dataset.state = state;
+        }
+
+        function resetScoreResetVisual() {
+            if (scoreResetFeedbackTimer !== null) clearTimeout(scoreResetFeedbackTimer);
+            scoreResetFeedbackTimer = null;
+            setScoreResetVisual(0, 'idle');
+            const button = document.getElementById('scoreResetBtn');
+            button.setAttribute('aria-label', 'スコアリセット。5秒間長押し');
+        }
+
         function startScoreResetHold() {
             if (scoreResetHoldStartedAt !== null) return;
+            if (scoreResetFeedbackTimer !== null) clearTimeout(scoreResetFeedbackTimer);
+            scoreResetFeedbackTimer = null;
             scoreResetHoldCompleted = false;
             scoreResetHoldStartedAt = performance.now();
             const button = document.getElementById('scoreResetBtn');
             button.classList.add('holding');
             button.setAttribute('aria-pressed', 'true');
-            document.getElementById('scoreResetStatus').textContent = '';
+            button.setAttribute('aria-label', '記録クリア: 長押し中');
+            setScoreResetVisual(0, 'holding');
             scoreResetHoldFrame = requestAnimationFrame(updateScoreResetProgress);
         }
 
@@ -1277,9 +1323,8 @@
             const button = document.getElementById('scoreResetBtn');
             button.classList.remove('holding');
             button.setAttribute('aria-pressed', 'false');
-            button.querySelector('.score-reset-progress').style.width = '0';
             if (!scoreResetHoldCompleted) {
-                document.getElementById('scoreResetStatus').textContent = '';
+                resetScoreResetVisual();
                 return;
             }
             scoreResetHoldCompleted = false;
@@ -1291,7 +1336,9 @@
                 currentAllClearCount = 0;
                 updateStatsUI();
                 saveResumeData();
-                document.getElementById('scoreResetStatus').textContent = '✔︎';
+                setScoreResetVisual(1, 'success');
+                button.setAttribute('aria-label', '記録をクリアしました');
+                scoreResetFeedbackTimer = setTimeout(resetScoreResetVisual, 1200);
             });
         }
 
@@ -1304,8 +1351,7 @@
             const button = document.getElementById('scoreResetBtn');
             button.classList.remove('holding');
             button.setAttribute('aria-pressed', 'false');
-            button.querySelector('.score-reset-progress').style.width = '0';
-            document.getElementById('scoreResetStatus').textContent = '';
+            resetScoreResetVisual();
         }
 
         function spawnPiece() {
