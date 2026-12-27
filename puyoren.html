@@ -494,10 +494,392 @@
             .modal-title-puyo { width: 70px; height: 70px; }
             .mode-choice-card { min-height: 52px; }
         }
+
+        html,
+        body.retro-fantasy-theme {
+            color: #f3d89b;
+        }
+        body.retro-fantasy-theme {
+            background:
+                radial-gradient(ellipse at 50% 45%, rgba(112, 20, 9, 0.24), transparent 62%),
+                repeating-linear-gradient(135deg, rgba(153, 52, 13, 0.055) 0 2px, transparent 2px 8px),
+                linear-gradient(135deg, #100403 0%, #260805 48%, #080202 100%);
+        }
+        body.retro-fantasy-theme .app-container {
+            background:
+                radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.36) 100%);
+        }
+        body.retro-fantasy-theme .app-container::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            z-index: 80;
+            border: 3px solid #a74419;
+            border-radius: 16px;
+            background:
+                radial-gradient(circle at 12px 12px, #f1bc58 0 2px, #5b1c0c 2.5px 6px, transparent 6.5px),
+                radial-gradient(circle at calc(100% - 12px) 12px, #f1bc58 0 2px, #5b1c0c 2.5px 6px, transparent 6.5px),
+                radial-gradient(circle at 12px calc(100% - 12px), #f1bc58 0 2px, #5b1c0c 2.5px 6px, transparent 6.5px),
+                radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #f1bc58 0 2px, #5b1c0c 2.5px 6px, transparent 6.5px);
+            background-size: 38px 38px;
+            background-repeat: no-repeat;
+            box-shadow: inset 0 0 0 3px #351009, inset 0 0 0 5px #d27a2b, 0 0 18px rgba(211, 77, 18, 0.25);
+            pointer-events: none;
+        }
+        body.retro-fantasy-theme .panel-box {
+            background:
+                radial-gradient(circle at 3px 3px, rgba(212, 79, 24, 0.22) 0 1px, transparent 1.5px),
+                repeating-linear-gradient(0deg, rgba(111, 26, 11, 0.18) 0 1px, transparent 1px 4px),
+                linear-gradient(145deg, #250905, #100403 72%);
+            background-size: 6px 6px, 100% 5px, 100% 100%;
+            border: 2px solid #a34b1e;
+            border-radius: 3px;
+            box-shadow: inset 0 0 0 1px #431309, 0 0 0 1px #d17a2a, 0 4px 10px rgba(0, 0, 0, 0.7);
+            backdrop-filter: none;
+        }
+        body.retro-fantasy-theme .panel-lbl,
+        body.retro-fantasy-theme .score-box .panel-lbl { color: #e5a84d; }
+        body.retro-fantasy-theme .stat-val,
+        body.retro-fantasy-theme .curr-val,
+        body.retro-fantasy-theme .ac-val,
+        body.retro-fantasy-theme .max-chain-val {
+            color: #fff0cf;
+            text-shadow: 1px 1px 0 #54170b, 0 0 5px rgba(223, 132, 44, 0.5);
+        }
+        body.retro-fantasy-theme .board {
+            background:
+                radial-gradient(circle at 2px 2px, rgba(207, 55, 22, 0.34) 0 1px, transparent 1.6px),
+                repeating-linear-gradient(135deg, rgba(103, 16, 10, 0.24) 0 2px, transparent 2px 7px),
+                linear-gradient(160deg, #180504, #080202 72%);
+            background-size: 6px 6px, 100% 100%, 100% 100%;
+            border: 5px solid #c66a26;
+            border-radius: 4px;
+            box-shadow: 0 0 0 2px #401208, 0 0 0 4px #e1a348, 0 0 22px rgba(173, 50, 15, 0.5), inset 0 0 28px #000;
+        }
+        body.retro-fantasy-theme .grid-cell::before,
+        body.retro-fantasy-theme .grid-cell::after {
+            background: rgba(207, 75, 32, 0.44);
+            box-shadow: 0 0 3px rgba(217, 80, 26, 0.28);
+        }
+        body.retro-fantasy-theme .death-line-segment {
+            border-color: #ff9e46;
+            box-shadow: 0 0 7px rgba(247, 89, 27, 0.7);
+        }
+        body.retro-fantasy-theme .queue-preview-panel {
+            background:
+                radial-gradient(circle at 3px 3px, rgba(212, 79, 24, 0.24) 0 1px, transparent 1.5px),
+                linear-gradient(145deg, #210805, #0d0302 74%);
+            background-size: 6px 6px, 100% 100%;
+        }
+        body.retro-fantasy-theme .side-act-btn {
+            border-color: #d48a39;
+            border-radius: 4px;
+            box-shadow: inset 0 0 0 1px rgba(255, 214, 132, 0.23), 0 0 0 1px #421309, 0 3px 7px #000;
+        }
+        body.retro-fantasy-theme .btn-reset {
+            background: linear-gradient(180deg, #a53118, #4e100b);
+            border-color: #df8e40;
+        }
+        body.retro-fantasy-theme .btn-undo {
+            background: linear-gradient(180deg, #87351d, #43100d);
+            border-color: #dc8c43;
+        }
+        body.retro-fantasy-theme .modal-overlay {
+            background: rgba(5, 1, 1, 0.88);
+        }
+        body.retro-fantasy-theme .modal-card {
+            background:
+                radial-gradient(circle at 4px 4px, rgba(197, 66, 26, 0.18) 0 1px, transparent 1.5px),
+                repeating-linear-gradient(0deg, rgba(99, 19, 11, 0.14) 0 1px, transparent 1px 5px),
+                linear-gradient(145deg, #260a05, #100403 72%);
+            background-size: 8px 8px, 100% 6px, 100% 100%;
+            border: 3px solid #bf6728;
+            border-radius: 5px;
+            box-shadow: inset 0 0 0 2px #46160c, 0 0 0 2px #e5a346, 0 0 24px rgba(198, 67, 19, 0.4);
+        }
+        body.retro-fantasy-theme .modal-title-text {
+            color: #ffd76b;
+            text-shadow: 2px 2px 0 #68180d, 0 0 9px rgba(229, 121, 37, 0.6);
+        }
+        body.retro-fantasy-theme .settings-heading { color: #f0a94c; }
+        body.retro-fantasy-theme .mode-choice-card {
+            border-color: #80401d;
+            border-radius: 4px;
+            background:
+                repeating-linear-gradient(135deg, rgba(120, 38, 17, 0.12) 0 2px, transparent 2px 6px),
+                #1b0705;
+            box-shadow: inset 0 0 0 1px #3b130a;
+        }
+        body.retro-fantasy-theme .mode-choice-detail,
+        body.retro-fantasy-theme .gravity-slider-labels { color: #e0c28b; }
+        body.retro-fantasy-theme .mode-option-3 input:checked + .mode-choice-card {
+            border-color: #ff8c73;
+            background-color: #44160f;
+            box-shadow: inset 0 0 0 1px #ff8c73, 0 0 9px rgba(255, 109, 73, 0.4);
+        }
+        body.retro-fantasy-theme .mode-option-4 input:checked + .mode-choice-card {
+            border-color: #ffd06b;
+            background-color: #49320d;
+            box-shadow: inset 0 0 0 1px #ffd06b, 0 0 9px rgba(255, 196, 73, 0.4);
+        }
+        body.retro-fantasy-theme .mode-option-5 input:checked + .mode-choice-card {
+            border-color: #e989c4;
+            background-color: #3d1231;
+            box-shadow: inset 0 0 0 1px #e989c4, 0 0 9px rgba(218, 93, 174, 0.4);
+        }
+        body.retro-fantasy-theme .gravity-setting-value { color: #ffd56c; text-shadow: 0 0 5px rgba(237, 129, 36, 0.65); }
+        body.retro-fantasy-theme .gravity-slider::-webkit-slider-runnable-track {
+            border-color: #a85b27;
+            background: linear-gradient(to right, #e58b31 0%, #e58b31 var(--range-progress, 0%), #3c170d var(--range-progress, 0%), #3c170d 100%);
+            box-shadow: inset 0 1px 2px #080202, 0 0 5px rgba(215, 104, 32, 0.3);
+        }
+        body.retro-fantasy-theme .gravity-slider::-moz-range-track {
+            border-color: #a85b27;
+            background: linear-gradient(to right, #e58b31 0%, #e58b31 var(--range-progress, 0%), #3c170d var(--range-progress, 0%), #3c170d 100%);
+            box-shadow: inset 0 1px 2px #080202, 0 0 5px rgba(215, 104, 32, 0.3);
+        }
+        body.retro-fantasy-theme .gravity-slider::-webkit-slider-thumb,
+        body.retro-fantasy-theme .gravity-slider::-moz-range-thumb {
+            border-color: #f2b84e;
+            box-shadow: 0 0 7px rgba(233, 138, 42, 0.55);
+        }
+        body.retro-fantasy-theme .modal-start-btn {
+            border-color: #f3bd57;
+            background: linear-gradient(135deg, #a93618, #57120c);
+        }
+        body.retro-fantasy-theme .modal-start-btn[data-difficulty="3"] {
+            border-color: #ff8c73;
+            background: linear-gradient(135deg, #a9442b, #521910);
+        }
+        body.retro-fantasy-theme .modal-start-btn[data-difficulty="4"] {
+            border-color: #ffd06b;
+            background: linear-gradient(135deg, #ad711e, #56300d);
+        }
+        body.retro-fantasy-theme .modal-start-btn[data-difficulty="5"] {
+            border-color: #e989c4;
+            background: linear-gradient(135deg, #8a326a, #40152f);
+        }
+        body.retro-fantasy-theme .modal-cancel-btn {
+            border-color: #bc692c;
+            border-radius: 4px;
+            color: #ffd76b;
+            background: linear-gradient(180deg, rgba(110, 39, 19, 0.28), rgba(32, 8, 5, 0.6));
+        }
+        body.retro-fantasy-theme .score-reset-btn {
+            border-color: #a85b27;
+            border-radius: 4px;
+            background: linear-gradient(145deg, #240906, #100403);
+        }
+        body.retro-fantasy-theme .score-reset-ring-track { stroke: #78401e; }
+        body.retro-fantasy-theme .score-reset-visual { color: #f3a83c; }
+        body.retro-fantasy-theme .score-reset-visual[data-state="ready"],
+        body.retro-fantasy-theme .score-reset-visual[data-state="success"] { color: #ffe06d; }
+
+        body.retro-fantasy-theme {
+            color: #fff1c2;
+            background:
+                radial-gradient(ellipse at 50% 48%, rgba(245, 113, 38, 0.42), transparent 47%),
+                repeating-linear-gradient(0deg, rgba(244, 100, 38, 0.07) 0 3px, transparent 3px 14px),
+                linear-gradient(180deg, #72180f 0%, #a32c16 48%, #5a110d 100%);
+        }
+        html { background: #70170f; }
+        body.retro-fantasy-theme .app-container {
+            background:
+                radial-gradient(ellipse at 50% 50%, rgba(255, 180, 70, 0.12), transparent 57%),
+                repeating-linear-gradient(135deg, transparent 0 24px, rgba(255, 179, 55, 0.075) 24px 28px, transparent 28px 48px);
+        }
+        body.retro-fantasy-theme .app-container::before {
+            border-color: #ff7a26;
+            border-radius: 8px;
+            background:
+                radial-gradient(circle at 50% 0, #ffe675 0 3px, #d84819 3.5px 9px, transparent 9.5px),
+                radial-gradient(circle at 50% 100%, #ffe675 0 3px, #d84819 3.5px 9px, transparent 9.5px),
+                radial-gradient(circle at 0 50%, #ffe675 0 3px, #d84819 3.5px 9px, transparent 9.5px),
+                radial-gradient(circle at 100% 50%, #ffe675 0 3px, #d84819 3.5px 9px, transparent 9.5px),
+                radial-gradient(circle at 12px 12px, #fff18a 0 2px, #a92116 2.5px 7px, transparent 7.5px),
+                radial-gradient(circle at calc(100% - 12px) 12px, #fff18a 0 2px, #a92116 2.5px 7px, transparent 7.5px),
+                radial-gradient(circle at 12px calc(100% - 12px), #fff18a 0 2px, #a92116 2.5px 7px, transparent 7.5px),
+                radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #fff18a 0 2px, #a92116 2.5px 7px, transparent 7.5px);
+            background-size: 76px 76px, 76px 76px, 76px 76px, 76px 76px, 38px 38px, 38px 38px, 38px 38px, 38px 38px;
+            background-position: 50% 0, 50% 100%, 0 50%, 100% 50%, 0 0, 100% 0, 0 100%, 100% 100%;
+            background-repeat: no-repeat;
+            box-shadow: inset 0 0 0 3px #69140e, inset 0 0 0 6px #ffb13b, 0 0 22px rgba(255, 112, 34, 0.65);
+        }
+        body.retro-fantasy-theme .panel-box {
+            background:
+                radial-gradient(circle at 3px 3px, rgba(255, 103, 43, 0.58) 0 1.2px, transparent 1.8px),
+                repeating-linear-gradient(0deg, rgba(255, 73, 33, 0.2) 0 2px, transparent 2px 5px),
+                linear-gradient(145deg, #741b12, #3b0909 78%);
+            border-color: #f4772c;
+            box-shadow: inset 0 0 0 1px #a92d17, 0 0 0 1px #ffbd48, 0 0 10px rgba(244, 82, 24, 0.4);
+        }
+        body.retro-fantasy-theme .panel-lbl,
+        body.retro-fantasy-theme .score-box .panel-lbl { color: #ffdf59; text-shadow: 1px 1px 0 #8e2011; }
+        body.retro-fantasy-theme .stat-val,
+        body.retro-fantasy-theme .curr-val,
+        body.retro-fantasy-theme .ac-val,
+        body.retro-fantasy-theme .max-chain-val {
+            color: #fff7d9;
+            text-shadow: 1px 1px 0 #80150d, 0 0 7px rgba(255, 197, 71, 0.7);
+        }
+        body.retro-fantasy-theme .board {
+            background:
+                radial-gradient(circle at 5px 5px, rgba(255, 91, 35, 0.66) 0 1.3px, transparent 2px),
+                repeating-linear-gradient(0deg, transparent 0 42px, rgba(255, 94, 35, 0.34) 42px 45px, transparent 45px 48px),
+                repeating-linear-gradient(90deg, transparent 0 42px, rgba(255, 94, 35, 0.34) 42px 45px, transparent 45px 48px),
+                repeating-linear-gradient(135deg, rgba(157, 27, 13, 0.22) 0 3px, transparent 3px 9px),
+                linear-gradient(150deg, #7d1710, #3f0808 78%);
+            background-size: 16px 16px, 48px 48px, 48px 48px, 100% 100%, 100% 100%;
+            border-color: #ff8b2d;
+            box-shadow: 0 0 0 2px #72140f, 0 0 0 5px #ffbd48, 0 0 26px rgba(248, 89, 25, 0.72), inset 0 0 22px rgba(10, 0, 0, 0.55);
+        }
+        body.retro-fantasy-theme .grid-cell::before,
+        body.retro-fantasy-theme .grid-cell::after {
+            background: rgba(229, 143, 104, 0.38);
+            box-shadow: 0 0 3px rgba(214, 117, 78, 0.22);
+        }
+        body.retro-fantasy-theme .death-line-segment {
+            border-color: #ffe66b;
+            box-shadow: 0 0 8px rgba(255, 169, 36, 0.95);
+        }
+        body.retro-fantasy-theme .queue-preview-panel {
+            background:
+                radial-gradient(circle at 3px 3px, rgba(255, 103, 43, 0.62) 0 1.2px, transparent 1.8px),
+                repeating-linear-gradient(135deg, rgba(195, 50, 19, 0.3) 0 3px, transparent 3px 9px),
+                linear-gradient(145deg, #741b12, #3b0909 78%);
+            background-size: 7px 7px, 100% 100%, 100% 100%;
+        }
+        body.retro-fantasy-theme .side-act-btn {
+            border-color: #ffbd48;
+            color: #fff4d2;
+            box-shadow: inset 0 0 0 1px rgba(255, 229, 143, 0.35), 0 0 0 1px #6e160f, 0 3px 7px rgba(45, 4, 4, 0.7);
+        }
+        body.retro-fantasy-theme .btn-reset { background: linear-gradient(180deg, #fa6540, #bc241b); }
+        body.retro-fantasy-theme .btn-undo { background: linear-gradient(180deg, #c44c24, #762014); }
+        body.retro-fantasy-theme .modal-overlay { background: rgba(67, 10, 7, 0.74); }
+        body.retro-fantasy-theme .modal-card {
+            background:
+                radial-gradient(circle at 4px 4px, rgba(255, 115, 47, 0.48) 0 1.3px, transparent 2px),
+                repeating-linear-gradient(0deg, rgba(255, 77, 35, 0.19) 0 2px, transparent 2px 6px),
+                linear-gradient(145deg, #7a2014, #3e0909 82%);
+            background-size: 12px 12px, 100% 6px, 100% 100%;
+            border-color: #ff8b32;
+            box-shadow: inset 0 0 0 2px #9d2917, 0 0 0 2px #ffce52, 0 0 30px rgba(255, 88, 26, 0.62);
+        }
+        body.retro-fantasy-theme .modal-title-text {
+            color: #ffe56b;
+            text-shadow: 2px 2px 0 #a32713, 0 0 12px rgba(255, 151, 32, 0.9);
+        }
+        body.retro-fantasy-theme .settings-heading { color: #ffca4c; }
+        body.retro-fantasy-theme .mode-choice-card {
+            border-color: #e66a2b;
+            color: #fff1ce;
+            background:
+                radial-gradient(circle at 3px 3px, rgba(255, 111, 42, 0.3) 0 1px, transparent 1.7px),
+                linear-gradient(145deg, #682016, #360b0b);
+            background-size: 12px 12px, 100% 100%;
+            box-shadow: inset 0 0 0 1px #912717;
+        }
+        body.retro-fantasy-theme .mode-choice-detail,
+        body.retro-fantasy-theme .gravity-slider-labels { color: #ffdca0; }
+        body.retro-fantasy-theme .mode-option-3 input:checked + .mode-choice-card {
+            border-color: #ffab91; background-color: #9d3428;
+            box-shadow: inset 0 0 0 1px #ffab91, 0 0 12px rgba(255, 104, 83, 0.65);
+        }
+        body.retro-fantasy-theme .mode-option-4 input:checked + .mode-choice-card {
+            border-color: #ffe36b; background-color: #9c5818;
+            box-shadow: inset 0 0 0 1px #ffe36b, 0 0 12px rgba(255, 197, 52, 0.65);
+        }
+        body.retro-fantasy-theme .mode-option-5 input:checked + .mode-choice-card {
+            border-color: #f19bd1; background-color: #74244e;
+            box-shadow: inset 0 0 0 1px #f19bd1, 0 0 12px rgba(229, 103, 177, 0.6);
+        }
+        body.retro-fantasy-theme .gravity-setting-value { color: #ffe66c; text-shadow: 0 0 7px rgba(255, 151, 32, 0.9); }
+        body.retro-fantasy-theme .gravity-slider::-webkit-slider-runnable-track,
+        body.retro-fantasy-theme .gravity-slider::-moz-range-track {
+            border-color: #e8752e;
+            background: linear-gradient(to right, #ffbb3d 0%, #ffbb3d var(--range-progress, 0%), #49100c var(--range-progress, 0%), #49100c 100%);
+            box-shadow: inset 0 1px 2px #260505, 0 0 6px rgba(242, 100, 30, 0.55);
+        }
+        body.retro-fantasy-theme .gravity-slider::-webkit-slider-thumb,
+        body.retro-fantasy-theme .gravity-slider::-moz-range-thumb {
+            border-color: #ffda57;
+            box-shadow: 0 0 0 2px #b8381c, 0 0 9px rgba(255, 182, 38, 0.9);
+        }
+        body.retro-fantasy-theme .modal-start-btn {
+            border-color: #ffe16a;
+            color: #fff7df;
+            background: linear-gradient(135deg, #f0762e, #bf291a);
+            box-shadow: inset 0 0 0 1px rgba(255, 231, 140, 0.5), 0 0 12px rgba(246, 115, 35, 0.35);
+        }
+        body.retro-fantasy-theme .modal-start-btn[data-difficulty="3"] { background: linear-gradient(135deg, #ef7757, #a92c29); }
+        body.retro-fantasy-theme .modal-start-btn[data-difficulty="4"] { background: linear-gradient(135deg, #f2a638, #a95618); }
+        body.retro-fantasy-theme .modal-start-btn[data-difficulty="5"] {
+            border-color: #b85b6e;
+            background: linear-gradient(135deg, #91374c, #731b2e);
+        }
+        body.retro-fantasy-theme .modal-cancel-btn {
+            border-color: #e8752e;
+            color: #ffe16a;
+            background: linear-gradient(180deg, rgba(163, 44, 21, 0.72), rgba(65, 10, 8, 0.82));
+        }
+        body.retro-fantasy-theme .score-reset-btn {
+            border-color: #ed8732;
+            background: linear-gradient(145deg, #762015, #360a09);
+        }
+        body.retro-fantasy-theme .score-reset-ring-track { stroke: #bd5528; }
+        body.retro-fantasy-theme .score-reset-visual { color: #ffb43e; }
+        body.retro-fantasy-theme .score-reset-visual[data-state="ready"],
+        body.retro-fantasy-theme .score-reset-visual[data-state="success"] { color: #ffe66c; }
+        html { background: linear-gradient(180deg, #72180f, #a32c16 48%, #5a110d); }
+        body.retro-fantasy-theme {
+            background: linear-gradient(180deg, #72180f, #a32c16 48%, #5a110d);
+        }
+        body.retro-fantasy-theme .app-container { background: none; }
+        body.retro-fantasy-theme .app-container::before {
+            z-index: 0;
+            background: none;
+        }
+        body.retro-fantasy-theme .panel-box {
+            background: linear-gradient(145deg, #741b12, #3b0909 78%);
+        }
+        body.retro-fantasy-theme .board {
+            background: linear-gradient(180deg, #63342d 0%, #51403b 100%);
+            box-shadow: 0 0 0 2px #72140f, 0 0 26px rgba(248, 89, 25, 0.72), inset 0 0 22px rgba(10, 0, 0, 0.55);
+        }
+        body.retro-fantasy-theme .queue-preview-panel {
+            background: linear-gradient(145deg, #741b12, #3b0909 78%);
+        }
+        body.retro-fantasy-theme .modal-card {
+            background: linear-gradient(145deg, #7a2014, #3e0909 82%);
+        }
+        body.retro-fantasy-theme .mode-choice-card {
+            background: linear-gradient(145deg, #682016, #360b0b);
+        }
+        body.retro-fantasy-theme .app-container::before {
+            border: 0;
+            box-shadow: none;
+        }
+        body.retro-fantasy-theme .mode-option-5 input:checked + .mode-choice-card {
+            border-color: #b85b6e;
+            background: #731b2e;
+            color: #fff0da;
+            box-shadow: inset 0 0 0 1px #b85b6e, 0 0 12px rgba(115, 27, 46, 0.6);
+        }
+        body.retro-fantasy-theme .gravity-slider::-webkit-slider-thumb {
+            border: 3px solid #ffda57;
+            background: #fff5d6;
+            box-shadow: 0 0 0 2px #b8381c, 0 0 9px rgba(255, 182, 38, 0.9);
+        }
+        body.retro-fantasy-theme .gravity-slider::-moz-range-thumb {
+            border: 3px solid #ffda57;
+            background: #fff5d6;
+            box-shadow: 0 0 0 2px #b8381c, 0 0 9px rgba(255, 182, 38, 0.9);
+        }
         body.game-paused #boardContainer * { animation-play-state: paused !important; }
     </style>
 </head>
-<body class="game-paused">
+<body class="game-paused retro-fantasy-theme">
 
     <div class="app-container">
         

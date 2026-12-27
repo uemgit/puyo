@@ -4,8 +4,8 @@
   "start_url": "./puyoren.html",
   "scope": "./",
   "display": "fullscreen",
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#a32c16",
+  "background_color": "#72180f",
   "icons": [
     {
       "src": "./icons/favicon.svg",
