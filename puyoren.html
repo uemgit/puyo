@@ -877,6 +877,19 @@
             background: #fff5d6;
             box-shadow: 0 0 0 2px #b8381c, 0 0 9px rgba(255, 182, 38, 0.9);
         }
+        html,
+        body {
+            background-color: #72180f;
+            height: calc(100vh + env(safe-area-inset-bottom));
+            height: calc(100dvh + env(safe-area-inset-bottom));
+        }
+        html {
+            background: linear-gradient(180deg, #72180f, #a32c16 48%, #5a110d);
+        }
+        .app-container {
+            height: 100vh;
+            height: 100dvh;
+        }
         body.game-paused #boardContainer * { animation-play-state: paused !important; }
     </style>
 </head>
