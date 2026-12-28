@@ -880,15 +880,30 @@
         html,
         body {
             background-color: #72180f;
-            height: calc(100vh + env(safe-area-inset-bottom));
-            height: calc(100dvh + env(safe-area-inset-bottom));
+            height: 100%;
         }
         html {
+            background: #5a110d;
+        }
+        body.retro-fantasy-theme {
+            position: relative;
+            isolation: isolate;
+            background: transparent;
+        }
+        body.retro-fantasy-theme::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 -50px;
+            inset: 0 0 calc(0px - max(env(safe-area-inset-bottom, 0px), 50px));
+            z-index: 0;
             background: linear-gradient(180deg, #72180f, #a32c16 48%, #5a110d);
+            pointer-events: none;
         }
         .app-container {
             height: 100vh;
             height: 100dvh;
+            position: relative;
+            z-index: 1;
         }
         body.game-paused #boardContainer * { animation-play-state: paused !important; }
     </style>
